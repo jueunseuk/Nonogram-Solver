@@ -3,6 +3,11 @@ package nonogram;
 import nonogram.exception.InvalidElementException;
 
 public class Solver {
+
+    /**
+     * A simple function to find intersection of one line which row or column.
+     * Function will return board as marking abstract symbols.
+     */
     public static void intersection(int length, int[] elements, int[] board) throws InvalidElementException {
         int sum = -1; // 요소 사이 최소 간격 1을 고려해 -1부터 시작
         for (int element : elements) {

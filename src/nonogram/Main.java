@@ -2,6 +2,7 @@ package nonogram;
 
 import nonogram.exception.InvalidElementException;
 import nonogram.message.FlowMessage;
+import nonogram.message.ResponseMessage;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,70 +18,33 @@ public class Main {
 
         String start = br.readLine();
 
-        StringTokenizer st;
         int length, element;
         int[] board;
         int[] elements;
         while(start == null || start.isEmpty() || start.equalsIgnoreCase("y")) {
             System.out.println(FlowMessage.MENU);
 
-            int menu;
-            try {
-                menu = Integer.parseInt(br.readLine());
-            } catch (NumberFormatException e) {
-                Printer.exceptionPrint(ExceptionMessage.INVALID_NUMBER_FORMAT.getMessage());
+            int menu = Input.readOneInteger();
+            if(menu < 1 || menu > Menu.values().length) {
+                System.out.println(ResponseMessage.INVALID_VALUE);
                 continue;
             }
 
             System.out.println(FlowMessage.LENGTH_PROMPT);
 
-            try {
-                st = new StringTokenizer(br.readLine());
-                length = Integer.parseInt(st.nextToken());
-                element = Integer.parseInt(st.nextToken());
-
-                if(length < element*2 - 1) {
-                    throw new IllegalArgumentException();
-                }
-            } catch (NumberFormatException e) {
-                Printer.exceptionPrint(ExceptionMessage.INVALID_NUMBER_FORMAT.getMessage());
-                continue;
-            } catch (NoSuchElementException e) {
-                Printer.exceptionPrint(ExceptionMessage.ELEMENT_COUNT_MISMATCH.getMessage());
-                continue;
-            } catch (NullPointerException e) {
-                Printer.exceptionPrint(ExceptionMessage.EMPTY_INPUT.getMessage());
-                continue;
-            } catch (IllegalArgumentException e) {
-                Printer.exceptionPrint(ExceptionMessage.INVALID_NUMBER_VALUE.getMessage());
-                continue;
-            } catch (Exception e) {
-                Printer.exceptionPrint(ExceptionMessage.UNEXPECTED_EXCEPTION_OCCUR.getMessage());
+            length = Input.readOneInteger();
+            element = Input.readOneInteger();
+            if(length < element*2 - 1) {
+                System.out.println(ResponseMessage.TOO_LONG_ELEMENTS_SUM);
                 continue;
             }
 
-            board = new int[length];
-            elements = new int[element];
-
             System.out.println(FlowMessage.ELEMENT_PROMPT);
 
-            try {
-                st = new StringTokenizer(br.readLine());
-                for(int i = 0; i < element; i++) {
-                    elements[i] = Integer.parseInt(st.nextToken());
-                }
-            } catch (NumberFormatException e) {
-                Printer.exceptionPrint(ExceptionMessage.INVALID_NUMBER_FORMAT.getMessage());
-                continue;
-            } catch (NoSuchElementException e) {
-                Printer.exceptionPrint(ExceptionMessage.ELEMENT_COUNT_MISMATCH.getMessage());
-                continue;
-            } catch (NullPointerException e) {
-                Printer.exceptionPrint(ExceptionMessage.EMPTY_INPUT.getMessage());
-                continue;
-            } catch (Exception e) {
-                Printer.exceptionPrint(ExceptionMessage.UNEXPECTED_EXCEPTION_OCCUR.getMessage());
-                continue;
+            board = new int[length];
+            elements = new int[element];
+            for(int i = 0; i < element; i++) {
+                elements[i] = Input.readOneInteger();
             }
 
             switch(menu) {
@@ -94,7 +58,7 @@ public class Main {
                     break;
                 }
                 case 2: {
-                    System.out.println(FlowMessage.MARKING_PROMPT);
+                    System.out.println(FlowMessage.ONE_MARKING_PROMPT);
 
                     char[] input;
                     try {
@@ -112,6 +76,7 @@ public class Main {
                             board[i] = input[i] - '0';
                         }
 
+                        Solver.improveIntersection(length, elements, board);
                     } catch (InvalidElementException e) {
                         Printer.exceptionPrint(ExceptionMessage.ELEMENT_COUNT_MISMATCH.getMessage());
                         return;
@@ -126,7 +91,13 @@ public class Main {
                         // 불가 셀 검증
                         Solver.neverMarking(length, elements, board);
                     } catch (Exception e) {
+                        Printer.exceptionPrint(ExceptionMessage.UNEXPECTED_EXCEPTION_OCCUR.getMessage());
                     }
+
+                    break;
+                }
+
+                case 3: {
 
                     break;
                 }
